@@ -43,6 +43,14 @@ SAMPLE_CSV = """Description,Amount,Date
 "Credit Card Autopay Thank You",-196.04,2026-12-03
 """
 
+CLEAN_WEEK_CSV = """Description,Amount,Date
+"Trader Joe's Weekly Groceries",68.40,2026-12-01
+"Campus Bus Pass Monthly",25.00,2026-12-02
+"City Electric & Water Utility",49.20,2026-12-03
+"CVS Pharmacy Prescription",14.50,2026-12-04
+"Credit Card Autopay Thank You",-157.10,2026-12-04
+"""
+
 
 def data_dir() -> Path:
     env_dir = os.environ.get("KIROCREW_APP_DATA_DIR")
@@ -218,7 +226,7 @@ def build_audit(
         md_lines.append("_No essential rows recorded in this statement._")
 
     return {
-        "auditedAt": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "auditedAt": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
         "sourceName": source_name,
         "monthlyBudgetUsd": budget,
         "streakDays": streak,
@@ -298,6 +306,7 @@ class Handler(BaseHTTPRequestHandler):
                     "app": APP_NAME,
                     "version": "1.0.0",
                     "sampleCsv": SAMPLE_CSV,
+                    "cleanWeekCsv": CLEAN_WEEK_CSV,
                     **store,
                 },
             )
@@ -336,7 +345,7 @@ class Handler(BaseHTTPRequestHandler):
             history = [summary_entry] + store.get("history", [])
             store["history"] = history[:12]
             save_store(store)
-            self._json(200, {"ok": True, "sampleCsv": SAMPLE_CSV, **store})
+            self._json(200, {"ok": True, "sampleCsv": SAMPLE_CSV, "cleanWeekCsv": CLEAN_WEEK_CSV, **store})
             return
 
         self._json(404, {"error": f"Unknown POST route: {route}"})

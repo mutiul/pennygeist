@@ -54,8 +54,7 @@
     {
       "name": "pennygeist-sunday-reckoning",
       "cron_expr": "0 20 * * SUN",
-      "agent": "pennygeist-scribe",
-      "message": "Run the Sunday Weekly Haunt Reckoning using the pennygeist-haunt-audit skill: review recent statement audits, calculate 10-year 8% compound impulse cost and quietness decay, protect essentials without shame, and name one concrete action for next week."
+      "message": "$pennygeist-haunt-audit Run the Sunday Weekly Haunt Reckoning: review recent statement audits, calculate 10-year 8% compound impulse cost and quietness decay, protect essentials without shame, and name one concrete action for next week."
     }
   ],
   "permissions": {

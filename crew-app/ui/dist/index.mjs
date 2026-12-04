@@ -41,9 +41,12 @@ export default function PennyGeistScribeApp() {
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState(null);
+  const [flashMsg, setFlashMsg] = useState(null);
+  const [runCount, setRunCount] = useState(0);
 
   const [csvText, setCsvText] = useState("");
   const [sampleCsv, setSampleCsv] = useState("");
+  const [cleanWeekCsv, setCleanWeekCsv] = useState("");
   const [sourceName, setSourceName] = useState("sample_bank_statement.csv");
   const [budget, setBudget] = useState(600);
   const [streak, setStreak] = useState(0);
@@ -54,6 +57,7 @@ export default function PennyGeistScribeApp() {
     callBackend("/state")
       .then((data) => {
         setSampleCsv(data.sampleCsv || "");
+        setCleanWeekCsv(data.cleanWeekCsv || "");
         setCsvText(data.sampleCsv || "");
         setBudget(data.monthlyBudgetUsd || 600);
         setStreak(data.streakDays || 0);
@@ -81,8 +85,14 @@ export default function PennyGeistScribeApp() {
         method: "POST",
         body: JSON.stringify(payload),
       });
-      setAudit(data.latestAudit);
+      const a = data.latestAudit;
+      setAudit(a);
       setHistory(data.history || []);
+      const nextCount = runCount + 1;
+      setRunCount(nextCount);
+      setFlashMsg(
+        `✓ Reckoning #${nextCount} sealed (${a.auditedAt}) — ${a.condemned.length} condemned ($${a.impulsesUsd.toFixed(2)} → $${a.impulseTrueCost.tenYearCostUsd.toFixed(2)} in 10 yrs), ${a.absolved.length} absolved ($${a.essentialsUsd.toFixed(2)}), ${a.skippedPayments} payment row skipped.`
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -106,6 +116,8 @@ export default function PennyGeistScribeApp() {
   function summonAgentChat() {
     if (!audit) return;
     const lines = [
+      "$pennygeist-haunt-audit",
+      "",
       `Audit my PennyGeist weekly ledger (${audit.sourceName}):`,
       `- Monthly Budget Cap: $${audit.monthlyBudgetUsd.toFixed(0)}`,
       `- Clean Streak: ${audit.streakDays} days (${audit.quietness.tier})`,
@@ -120,9 +132,8 @@ export default function PennyGeistScribeApp() {
       "Give me The Clerk's crisp weekly reckoning, protect my essentials without shame, and suggest one concrete pre-10 PM rule for next week."
     );
     openChat({
-      agent: "pennygeist-scribe",
       message: lines.join("\n"),
-      autoSend: true,
+      memoryMode: "persistent",
     });
   }
 
@@ -130,7 +141,7 @@ export default function PennyGeistScribeApp() {
     "div",
     { style: { display: "flex", gap: "8px", alignItems: "center" } },
     h(Btn, { onClick: () => fileRef.current && fileRef.current.click() }, "Upload CSV"),
-    h(Btn, { primary: true, onClick: summonAgentChat, disabled: !audit }, "Ask Ghost Scribe in Chat")
+    h(Btn, { primary: true, onClick: summonAgentChat, disabled: !audit }, "Open Ledger in Crew Chat")
   );
 
   let bodyContent;
@@ -252,18 +263,33 @@ export default function PennyGeistScribeApp() {
                 onClick: () => {
                   setCsvText(sampleCsv);
                   setSourceName("sample_bank_statement.csv");
-                  void runAudit(sampleCsv, "sample_bank_statement.csv");
+                  setStreak(0);
+                  void runAudit(sampleCsv, "sample_bank_statement.csv", 0);
                 },
               },
-              "Load Sample Statement"
+              "Late-Night Binge CSV"
             ),
             h(
-              "span",
-              { style: { fontSize: "12px", opacity: 0.7 } },
-              "Cron: ",
-              h("code", null, "0 20 * * SUN"),
-              " (pennygeist-sunday-reckoning)"
+              Btn,
+              {
+                onClick: () => {
+                  setCsvText(cleanWeekCsv);
+                  setSourceName("clean_essential_week.csv");
+                  setStreak(9);
+                  void runAudit(cleanWeekCsv, "clean_essential_week.csv", 9);
+                },
+              },
+              "Clean Essential Week CSV"
             )
+          ),
+          h(
+            "p",
+            { style: { fontSize: "12px", opacity: 0.7, marginTop: "10px" } },
+            "Scheduled Cron: ",
+            h("code", null, "0 20 * * SUN"),
+            " (",
+            h("code", null, "pennygeist-sunday-reckoning"),
+            ")"
           )
         ),
         h(
@@ -352,6 +378,26 @@ export default function PennyGeistScribeApp() {
       "div",
       { className: "px-6 pb-10 overflow-y-auto flex-1 min-h-0" },
       error && h(ErrorNotice, { title: "Ledger Error", message: error, onDismiss: () => setError(null) }),
+      flashMsg &&
+        h(
+          "div",
+          {
+            style: {
+              marginBottom: "14px",
+              padding: "10px 14px",
+              borderRadius: "8px",
+              border: "1px solid rgba(34,197,94,0.45)",
+              background: "rgba(34,197,94,0.10)",
+              fontSize: "13px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: "12px",
+            },
+          },
+          h("span", null, flashMsg),
+          h(Btn, { onClick: () => setFlashMsg(null) }, "Dismiss")
+        ),
       bodyContent
     )
   );

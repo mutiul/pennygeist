@@ -61,6 +61,7 @@ interface HistoryEntry {
 
 interface StoreResponse {
   sampleCsv: string
+  cleanWeekCsv: string
   monthlyBudgetUsd: number
   streakDays: number
   latestAudit: AuditPayload
@@ -98,9 +99,12 @@ export default function PennyGeistScribeApp() {
   const [loading, setLoading] = useState(true)
   const [running, setRunning] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [flashMsg, setFlashMsg] = useState<string | null>(null)
+  const [runCount, setRunCount] = useState(0)
 
   const [csvText, setCsvText] = useState('')
   const [sampleCsv, setSampleCsv] = useState('')
+  const [cleanWeekCsv, setCleanWeekCsv] = useState('')
   const [sourceName, setSourceName] = useState('sample_bank_statement.csv')
   const [budget, setBudget] = useState(600)
   const [streak, setStreak] = useState(0)
@@ -110,8 +114,9 @@ export default function PennyGeistScribeApp() {
   useEffect(() => {
     callBackend<StoreResponse>('/state')
       .then((data) => {
-        setSampleCsv(data.sampleCsv)
-        setCsvText(data.sampleCsv)
+        setSampleCsv(data.sampleCsv || '')
+        setCleanWeekCsv(data.cleanWeekCsv || '')
+        setCsvText(data.sampleCsv || '')
         setBudget(data.monthlyBudgetUsd || 600)
         setStreak(data.streakDays || 0)
         setAudit(data.latestAudit)
@@ -138,8 +143,14 @@ export default function PennyGeistScribeApp() {
         method: 'POST',
         body: JSON.stringify(payload),
       })
-      setAudit(data.latestAudit)
+      const a = data.latestAudit
+      setAudit(a)
       setHistory(data.history || [])
+      const nextCount = runCount + 1
+      setRunCount(nextCount)
+      setFlashMsg(
+        `✓ Reckoning #${nextCount} sealed (${a.auditedAt}) — ${a.condemned.length} condemned ($${a.impulsesUsd.toFixed(2)} → $${a.impulseTrueCost.tenYearCostUsd.toFixed(2)} in 10 yrs), ${a.absolved.length} absolved ($${a.essentialsUsd.toFixed(2)}), ${a.skippedPayments} payment row skipped.`
+      )
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -163,6 +174,8 @@ export default function PennyGeistScribeApp() {
   function summonAgentChat() {
     if (!audit) return
     const prompt = [
+      '$pennygeist-haunt-audit',
+      '',
       `Audit my PennyGeist weekly ledger (${audit.sourceName}):`,
       `- Monthly Budget Cap: $${audit.monthlyBudgetUsd.toFixed(0)}`,
       `- Clean Streak: ${audit.streakDays} days (${audit.quietness.tier})`,
@@ -170,15 +183,14 @@ export default function PennyGeistScribeApp() {
       `- Absolved Essentials: $${audit.essentialsUsd.toFixed(2)}`,
       audit.worstImpulse ? `- Worst Impulse: ${audit.worstImpulse.item} ($${audit.worstImpulse.amount.toFixed(2)})` : '',
       '',
-      'Give me The Clerk’s crisp weekly reckoning, protect my essentials without shame, and suggest one concrete pre-10 PM rule for next week.',
+      "Give me The Clerk's crisp weekly reckoning, protect my essentials without shame, and suggest one concrete pre-10 PM rule for next week.",
     ]
       .filter(Boolean)
       .join('\n')
 
     openChat({
-      agent: 'pennygeist-scribe',
       message: prompt,
-      autoSend: true,
+      memoryMode: 'persistent',
     })
   }
 
@@ -191,7 +203,7 @@ export default function PennyGeistScribeApp() {
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             <Btn onClick={() => fileRef.current?.click()}>Upload CSV</Btn>
             <Btn primary onClick={summonAgentChat} disabled={!audit}>
-              Ask Ghost Scribe in Chat
+              Open Ledger in Crew Chat
             </Btn>
           </div>
         }
@@ -207,6 +219,26 @@ export default function PennyGeistScribeApp() {
 
       <div className="px-6 pb-10 overflow-y-auto flex-1 min-h-0">
         {error && <ErrorNotice title="Ledger Error" message={error} onDismiss={() => setError(null)} />}
+
+        {flashMsg && (
+          <div
+            style={{
+              marginBottom: '14px',
+              padding: '10px 14px',
+              borderRadius: '8px',
+              border: '1px solid rgba(34,197,94,0.45)',
+              background: 'rgba(34,197,94,0.10)',
+              fontSize: '13px',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '12px',
+            }}
+          >
+            <span>{flashMsg}</span>
+            <Btn onClick={() => setFlashMsg(null)}>Dismiss</Btn>
+          </div>
+        )}
 
         {loading || !audit ? (
           <Card>
@@ -305,15 +337,26 @@ export default function PennyGeistScribeApp() {
                     onClick={() => {
                       setCsvText(sampleCsv)
                       setSourceName('sample_bank_statement.csv')
-                      void runAudit(sampleCsv, 'sample_bank_statement.csv')
+                      setStreak(0)
+                      void runAudit(sampleCsv, 'sample_bank_statement.csv', 0)
                     }}
                   >
-                    Load Sample Statement
+                    Late-Night Binge CSV
                   </Btn>
-                  <span style={{ fontSize: '12px', opacity: 0.7 }}>
-                    Cron: <code>0 20 * * SUN</code> (pennygeist-sunday-reckoning)
-                  </span>
+                  <Btn
+                    onClick={() => {
+                      setCsvText(cleanWeekCsv)
+                      setSourceName('clean_essential_week.csv')
+                      setStreak(9)
+                      void runAudit(cleanWeekCsv, 'clean_essential_week.csv', 9)
+                    }}
+                  >
+                    Clean Essential Week CSV
+                  </Btn>
                 </div>
+                <p style={{ fontSize: '12px', opacity: 0.7, marginTop: '10px' }}>
+                  Scheduled Cron: <code>0 20 * * SUN</code> (<code>pennygeist-sunday-reckoning</code>)
+                </p>
               </Card>
 
               <Card>
