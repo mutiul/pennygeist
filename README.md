@@ -34,7 +34,7 @@ Most students don't go broke from one big purchase. They lose their budget at 1:
 | **Hooks** | `.kiro/hooks/pbt-quietness-and-secrets.json` | On every file save, runs `scripts/verify_all.py`: repo checks, formula sync, and 2,000 property-based test cases. |
 | **MCP** | `mcp-pennygeist-math/server.py`, `.kiro/settings/mcp.json` | Custom MCP server with `calculate_true_life_cost` and `compute_quietness_decay`, so Kiro never guesses at money math. |
 | **Powers** | `kiro-power/POWER.md` | Wakes on words like *spending*, *impulse*, *freeze card*; tells the agent to use the MCP tools and follow the money rules. |
-| **Kiro Crew** | `crew-bots/weekly_haunt_scribe.py` | Agent that reads a statement and writes a weekly report in The Clerk's voice, getting every figure from the same MCP tools. |
+| **Kiro Crew** | `crew-app/` (`pennygeist-scribe`), `crew-bots/weekly_haunt_scribe.py` | Installable Kiro Crew app (`app.json`, `/apps/pennygeist-scribe` dashboard UI, Python backend, `pennygeist-scribe` agent, `pennygeist-haunt-audit` skill, and Sunday `0 20 * * SUN` cron) plus CLI weekly-report script. |
 
 ### Correctness properties (500 random cases each)
 1. **Silence never gets louder:** more clean days never raises haunt intensity.
@@ -52,6 +52,14 @@ python3 scripts/verify_all.py                # repo checks + formula sync + 2,00
 python3 crew-bots/weekly_haunt_scribe.py     # weekly report for sample_bank_statement.csv
 ```
 
+### Install the Kiro Crew App (`pennygeist-scribe`)
+
+```bash
+kirocrew app install https://github.com/mutiul/pennygeist.git --subdirectory crew-app
+# Or from a local clone: kirocrew app install ./crew-app
+# Then toggle ON "PennyGeist Haunt Scribe" in Kiro Crew's App Store and open PennyGeist Scribe in the sidebar.
+```
+
 You can also open `web/index.html` directly, or host the `web/` folder on any static host (GitHub Pages, Netlify).
 
 To try Upload Statement, use `sample_bank_statement.csv`.
@@ -61,9 +69,10 @@ To try Upload Statement, use `sample_bank_statement.csv`.
 ```
 .kiro/                 specs, steering, hooks, MCP settings
 web/                   index.html, styles.css, app.js, assets/
+crew-app/              installable Kiro Crew app (app.json, UI, backend, agent, skill, cron)
 mcp-pennygeist-math/   MCP server
 kiro-power/            Kiro Power
-crew-bots/             Kiro Crew agent
+crew-bots/             CLI weekly report agent
 scripts/verify_all.py  test suite run by the hook
 run_pennygeist.py      local server
 ```

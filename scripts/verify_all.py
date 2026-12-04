@@ -75,7 +75,23 @@ def check_formula_sync() -> None:
     missing = [name for name, snippet in required.items() if snippet not in app]
     if missing:
         fail("web/app.js no longer matches the MCP server formulas: " + ", ".join(missing))
-    print("\u2705 [2/3] Formula sync passed (web/app.js matches mcp-pennygeist-math/server.py)")
+
+    crew_srv_path = ROOT / "crew-app" / "backend" / "server.py"
+    if not crew_srv_path.exists():
+        fail("missing crew-app/backend/server.py")
+    cspec = importlib.util.spec_from_file_location("crew_srv", crew_srv_path)
+    crew_srv = importlib.util.module_from_spec(cspec)
+    cspec.loader.exec_module(crew_srv)
+    for sample_amt in (12.50, 29.45, 108.94):
+        if crew_srv.true_cost(sample_amt, 600.0) != pg.true_cost(sample_amt, 600.0):
+            fail("crew-app/backend/server.py true_cost drifted from mcp-pennygeist-math/server.py")
+    for s_days in (0, 4, 9):
+        cq = crew_srv.quietness(s_days, 108.94)
+        mq = pg.quietness(s_days, 108.94)
+        if (cq["hauntIntensity"], cq["ghostOpacity"], cq["tier"]) != (mq["hauntIntensity"], mq["ghostOpacity"], mq["tier"]):
+            fail("crew-app/backend/server.py quietness drifted from mcp-pennygeist-math/server.py")
+
+    print("\u2705 [2/3] Formula sync passed (web/app.js + crew-app/backend/server.py match mcp-pennygeist-math/server.py)")
 
 
 # ---------- 3. Property-based tests ----------

@@ -1,0 +1,77 @@
+{
+  "name": "pennygeist-scribe",
+  "version": "1.0.0",
+  "displayName": "PennyGeist Haunt Scribe",
+  "description": "Gothic weekly statement auditor and quietness ledger for Kiro Crew. Separates bank CSV statements into Condemned Impulses vs. Absolved Essentials, computes exact 10-year 8% compound cost and quietness decay, runs an automated Sunday 8 PM reckoning cron, and launches a one-click Ghost Audit chat.",
+  "author": "mutiul",
+  "license": "MIT",
+  "minKiroCrewVersion": "0.13.0",
+  "defaultEnabled": false,
+  "iconPath": "assets/icon.png",
+  "highlights": [
+    "Uploads or pastes bank/card CSV statements locally — never sends rows to third-party servers",
+    "Splits spending into I. CONDEMNED TO THE CRYPT (impulses) and II. ABSOLVED IN PEACE (essentials), skipping card bill payments",
+    "Computes exact 10-year 8% compound true cost, yearly-if-weekly burn, home-cooked meal equivalents, and monotonic quietness decay",
+    "Runs an automated Sunday 8 PM Weekly Reckoning cron job via the pennygeist-scribe agent",
+    "One-click Ask Ghost Scribe handoff opens a live Kiro Crew chat preloaded with your audited ledger"
+  ],
+  "agents": [
+    "agents/pennygeist-scribe.json"
+  ],
+  "skills": [
+    "skills/pennygeist-haunt-audit"
+  ],
+  "tags": [
+    "finance",
+    "budgeting",
+    "kiroween",
+    "csv-audit",
+    "productivity"
+  ],
+  "platform": {
+    "os": [
+      "macos",
+      "linux",
+      "windows"
+    ]
+  },
+  "backend": {
+    "entryPoint": "backend/server.py",
+    "port": "auto",
+    "healthCheck": "/health"
+  },
+  "ui": {
+    "entry": "dist/index.mjs",
+    "pages": [
+      {
+        "route": "/apps/pennygeist-scribe",
+        "label": "PennyGeist Scribe",
+        "icon": "Ghost"
+      }
+    ]
+  },
+  "crons": [
+    {
+      "name": "pennygeist-sunday-reckoning",
+      "cron_expr": "0 20 * * SUN",
+      "agent": "pennygeist-scribe",
+      "message": "Run the Sunday Weekly Haunt Reckoning using the pennygeist-haunt-audit skill: review recent statement audits, calculate 10-year 8% compound impulse cost and quietness decay, protect essentials without shame, and name one concrete action for next week."
+    }
+  ],
+  "permissions": {
+    "api": [
+      "/apps/pennygeist-scribe/api",
+      "/apps/pennygeist-scribe/api/*",
+      "/api/apps/pennygeist-scribe",
+      "/api/apps/pennygeist-scribe/*"
+    ],
+    "storage": true,
+    "cron": true
+  },
+  "useCases": [
+    "Audit weekly bank or card CSV statements locally, separate essentials from impulse leaks, see 10-year 8% compound cost, and run scheduled Sunday night budget reckonings."
+  ],
+  "configuration": [
+    "Enable PennyGeist Haunt Scribe in Kiro Crew, open PennyGeist Scribe in the sidebar, upload a CSV statement or click Load Sample Statement, and run Summon Weekly Reckoning."
+  ]
+}

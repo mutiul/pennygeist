@@ -20,7 +20,8 @@ web/
   assets/                   penny_roast.jpg, penny_sulk.jpg, cursed_vault_bg.jpg
 mcp-pennygeist-math/server.py   MCP server (JSON-RPC 2.0 over stdio)
 kiro-power/POWER.md             Kiro Power: keywords + rules for the agent
-crew-bots/weekly_haunt_scribe.py  Kiro Crew agent: weekly report via the MCP tools
+crew-app/                       Installable Kiro Crew app (app.json, UI, backend, agent, skill, cron)
+crew-bots/weekly_haunt_scribe.py  CLI weekly report script via the MCP tools
 scripts/verify_all.py           repo checks + formula sync + 2,000 property-based tests
 run_pennygeist.py               local server on http://localhost:5174
 sample_bank_statement.csv       example statement for Upload Statement
