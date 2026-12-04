@@ -1,0 +1,25 @@
+# Tasks: ledger and menu
+
+- [x] 1. Monthly budget strip (cap, essentials, impulses, safe to spend, daily allowance, budget bar) in integer cents
+  - _Requirements: 1.1 to 1.4_
+- [x] 2. Daily wallet ledger
+  - [x] 2.1 Add form with validation message
+  - [x] 2.2 Filters and delete
+  - [x] 2.3 Category breakdown
+  - [x] 2.4 `localStorage` persistence
+  - _Requirements: 2.1 to 2.5_
+- [x] 3. Menu sidebar
+  - [x] 3.1 Header with only ☰ Menu and Upload Statement
+  - [x] 3.2 Right sidebar with backdrop; close on ✕, backdrop click, Escape
+  - [x] 3.3 `switchTab` shows one page at a time; Home Ledger button and wordmark return home
+  - _Requirements: 3.1 to 3.5_
+- [x] 4. Today's Spending page
+  - _Requirements: 4.1, 4.2_
+- [x] 5. Weekly Spending page
+  - _Requirements: 5.1, 5.2_
+- [x] 6. Monthly Spending page
+  - _Requirements: 6.1, 6.2_
+- [x] 7. Investment Options page with slider and horizon buttons
+  - _Requirements: 7.1 to 7.4_
+- [x] 8. Budgeting History page
+  - _Requirements: 8.1_

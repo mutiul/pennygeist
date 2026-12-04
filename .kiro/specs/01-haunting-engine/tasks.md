@@ -1,0 +1,27 @@
+# Tasks: haunting engine
+
+- [x] 1. True-cost math
+  - [x] 1.1 `calcTrueCost`: 10-year cost, yearly if weekly, home meals, share of budget
+  - [x] 1.2 "What that purchase really cost" strip on the home ledger
+  - _Requirements: 1.1, 1.2, 1.3, 1.4_
+- [x] 2. Essentials vs. impulses
+  - [x] 2.1 `recordTransaction` keeps the streak for essentials, resets it for impulses
+  - [x] 2.2 Roast messages and screen jolt for impulses; calm message for essentials
+  - [x] 2.3 "+ Log $0 impulse day" button
+  - _Requirements: 3.1, 3.2, 3.3_
+- [x] 3. Quietness decay
+  - [x] 3.1 `calcHauntIntensity` with the shared formula; `--haunt` and `--ghost-alpha` CSS variables
+  - [x] 3.2 Daylight theme, silent drone, and faded Clerk at 9+ days (`body.silence-won`)
+  - [x] 3.3 Roasting / sulking portrait swap at 2+ days
+  - [x] 3.4 Silence slider (day 0 to 14) for previewing
+  - _Requirements: 2.1, 2.2, 2.3, 2.4_
+- [x] 4. Pre-swipe séance
+  - [x] 4.1 Consult with input validation
+  - [x] 4.2 Walk Away (dodged dollars, +1 streak) and Cave In (logged impulse)
+  - _Requirements: 4.1, 4.2, 4.3, 4.4_
+- [x] 5. 24-hour card freeze
+  - [x] 5.1 Hold-to-freeze button with progress bar, frost frame, countdown
+  - [x] 5.2 Declined impulses while frozen; tap to thaw early
+  - [x] 5.3 Auto-thaw when the countdown reaches zero
+  - _Requirements: 5.1, 5.2, 5.3, 5.4_
+- [x] 6. Property-based tests for properties 1 to 4 in `scripts/verify_all.py` (500 cases each)

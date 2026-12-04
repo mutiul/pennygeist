@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.log
+*.mp4
+.DS_Store
+
+# Never commit secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# KIROWEEN COMPLIANCE: Keep /.kiro tracked in Git!
+!.kiro/
+!.kiro/**

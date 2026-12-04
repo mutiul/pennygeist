@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "pennygeist-math": {
+      "command": "python3",
+      "args": ["mcp-pennygeist-math/server.py"],
+      "env": {},
+      "disabled": false,
+      "autoApprove": [
+        "calculate_true_life_cost",
+        "compute_quietness_decay"
+      ]
+    }
+  }
+}

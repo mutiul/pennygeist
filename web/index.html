@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PENNYGEIST — Silence Feels Like Winning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=12" />
+</head>
+<body>
+  <!-- Hidden Haunted Wall Scrawls (Revealed ONLY Where Your Candle Cursor Sweeps!) -->
+  <div class="wall-scrawls" aria-hidden="true">
+    <span class="scrawl" style="top:14%;left:7%;font-size:28px;transform:rotate(-6deg);">1:47 AM AGAIN?</span>
+    <span class="scrawl" style="top:26%;right:9%;font-size:24px;transform:rotate(5deg);">$26 FOR LUKEWARM MIDNIGHT BOBA?</span>
+    <span class="scrawl" style="top:54%;left:11%;font-size:22px;transform:rotate(-3deg);">YOU HAVEN'T OPENED THAT SUBSCRIPTION SINCE OCTOBER</span>
+    <span class="scrawl" style="top:72%;right:12%;font-size:30px;transform:rotate(4deg);">STARVE ME WITH SILENCE</span>
+    <span class="scrawl" style="top:86%;left:28%;font-size:24px;transform:rotate(-4deg);">HE COUNTS EVERY PENNY</span>
+  </div>
+
+  <canvas id="ashCanvas"></canvas>
+  <div class="candle-halo"></div>
+  <div class="frost-frame"></div>
+  <div class="grain-overlay"></div>
+
+  <!-- Exposed 1px Architectural Ledger Shell -->
+  <div class="ledger-shell">
+    <!-- Top Telemetry & Navigation Rail -->
+    <header class="telemetry-rail">
+      <div class="brand-lockup">
+        <span id="homeBrandBtn" class="brand-word" style="cursor:pointer;" title="Return to Homepage">PennyGeist</span>
+        <span id="telemetryCoords" class="coord-readout">X:0000 Y:0000 · DRONE:-12dB · HAUNT:85%</span>
+      </div>
+
+      <div class="rail-tagline" style="text-align:center;color:var(--ink-muted);font-size:10.5px;letter-spacing:0.06em;">
+        THE HAUNTED SPENDING LEDGER · QUIETER AS YOU IMPROVE
+      </div>
+
+      <div class="rail-actions">
+        <button id="menuToggleBtn" class="raw-btn" aria-expanded="false">☰ Menu</button>
+        <label class="raw-btn" title="Upload a bank or credit card statement (.csv)">
+          Upload Statement
+          <input id="csvUploadInput" type="file" accept=".csv,.tsv,.txt,text/csv" class="hidden" />
+        </label>
+      </div>
+    </header>
+
+    <!-- POP-OUT SIDEBAR MENU (Hidden until clicking ☰ Menu) -->
+    <div id="menuBackdropCurtain" class="menu-backdrop-curtain hidden"></div>
+    <aside id="hauntedMenuDrawer" class="haunted-menu-drawer hidden" aria-label="Spending and Wealth Sidebar Menu">
+      <div>
+        <div class="menu-drawer-header">
+          <span>COUNTING-HOUSE CHAMBERS</span>
+          <button id="closeMenuDrawerBtn" class="raw-btn" style="padding:5px 10px;font-size:10px;">✕ Close</button>
+        </div>
+        <div class="menu-drawer-list">
+          <button id="modeLedgerBtn" data-nav="ledger" class="menu-tab-btn active-mode">
+            <span class="menu-tab-copy">
+              <span class="menu-tab-title">Home Ledger</span>
+              <span class="menu-tab-sub">Main counting-house, wallet log &amp; 24h card freeze</span>
+            </span>
+            <span class="menu-tab-arrow">→</span>
+          </button>
+          <button data-nav="today" class="menu-tab-btn">
+            <span class="menu-tab-copy">
+              <span class="menu-tab-title">Today’s Spending</span>
+              <span class="menu-tab-sub">The witching-hour watch &amp; midnight countdown</span>
+            </span>
+            <span class="menu-tab-arrow">→</span>
+          </button>
+          <button data-nav="weekly" class="menu-tab-btn">
+            <span class="menu-tab-copy">
+              <span class="menu-tab-title">Weekly Spending</span>
+              <span class="menu-tab-sub">Seven-night autopsy of weekday saints vs. weekend sins</span>
+            </span>
+            <span class="menu-tab-arrow">→</span>
+          </button>
+          <button data-nav="monthly" class="menu-tab-btn">
+            <span class="menu-tab-copy">
+              <span class="menu-tab-title">Monthly Spending</span>
+              <span class="menu-tab-sub">Thirty-day reckoning across every spending category</span>
+            </span>
+            <span class="menu-tab-arrow">→</span>
+          </button>
+          <button data-nav="invest" class="menu-tab-btn">
+            <span class="menu-tab-copy">
+              <span class="menu-tab-title">Investment Options</span>
+              <span class="menu-tab-sub">Resurrecting dead impulse dollars into compound servants</span>
+            </span>
+            <span class="menu-tab-arrow">→</span>
+          </button>
+          <button data-nav="history" class="menu-tab-btn">
+            <span class="menu-tab-copy">
+              <span class="menu-tab-title">Budgeting History</span>
+              <span class="menu-tab-sub">Cellar archive of past moons survived &amp; devoured</span>
+            </span>
+            <span class="menu-tab-arrow">→</span>
+          </button>
+          <button id="modeStatementBtn" data-nav="statement" class="menu-tab-btn hidden" title="View your uploaded bank statement audit">
+            <span class="menu-tab-copy">
+              <span id="modeStatementTitle" class="menu-tab-title" style="color:var(--blood);">✝ Uploaded Statement</span>
+              <span class="menu-tab-sub">Exorcism verdict on your bank statement</span>
+            </span>
+            <span class="menu-tab-arrow">→</span>
+          </button>
+        </div>
+      </div>
+      <div class="menu-drawer-footer">
+        PENNYGEIST LEDGER · SILENCE FEELS LIKE WINNING
+      </div>
+    </aside>
+
+    <!-- STATEMENT TAB VIEW (Appears as its own page ONLY once a statement is uploaded) -->
+    <section id="statementAutopsySection" class="autopsy-stage hidden">
+      <div class="autopsy-banner">
+        <div>
+          <div class="chapter-tag" style="color:var(--blood);">
+            ✝ STATEMENT EXORCISM VERDICT · <span id="autopsyFileName">STATEMENT.CSV</span>
+          </div>
+          <h2 id="autopsyHeadline" class="serif" style="font-size:clamp(30px,3.8vw,46px);font-weight:400;line-height:1.05;margin-top:6px;">
+            We dissected your bank statement. Behold what crawls in the dark.
+          </h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="backToLedgerBtn" class="raw-btn">← Home Ledger</button>
+          <button id="dismissAutopsyBtn" class="raw-btn" title="Close and remove statement tab">✕ Clear Statement</button>
+        </div>
+      </div>
+
+      <!-- TOP BLOCK: HORROR CRYPT OF UNNECESSARY SPENDINGS -->
+      <div class="condemned-crypt-box">
+        <div class="crypt-header">
+          <div>
+            <div class="mono" style="font-size:10.5px;letter-spacing:0.14em;color:#f87171;">
+              I. CONDEMNED TO THE CRYPT · UNNECESSARY &amp; IMPULSE SPENDINGS
+            </div>
+            <p id="cryptCurseMessage" class="serif" style="font-size:21px;color:#fecaca;margin-top:4px;font-style:italic;">
+              “Every unnecessary temptation below burned your monthly budget in the dark.”
+            </p>
+          </div>
+          <div style="text-align:right;">
+            <div id="cryptTotalAmount" class="mono" style="font-size:28px;font-weight:700;color:#ef4444;">-$0.00</div>
+            <div id="cryptTotalMeta" class="mono" style="font-size:11px;color:#fca5a5;">0% OF MONTHLY BUDGET · $0.00 10-YR REAL COST</div>
+          </div>
+        </div>
+        <div id="condemnedItemsList" class="autopsy-rows"></div>
+      </div>
+
+      <!-- BOTTOM BLOCK: CALM SANCTUARY OF USEFUL / ESSENTIAL SPENDINGS -->
+      <div class="absolved-sanctuary-box">
+        <div class="crypt-header" style="border-bottom-color:rgba(110,231,183,0.2);">
+          <div>
+            <div class="mono" style="font-size:10.5px;letter-spacing:0.14em;color:var(--spectral);">
+              II. ABSOLVED IN PEACE · USEFUL &amp; ESSENTIAL SPENDINGS
+            </div>
+            <p id="absolvedMessage" class="serif" style="font-size:20px;color:var(--ink-muted);margin-top:4px;">
+              “Necessary sustenance and passage. These charges leave your streak unharmed—The Clerk sleeps through them.”
+            </p>
+          </div>
+          <div style="text-align:right;">
+            <div id="absolvedTotalAmount" class="mono" style="font-size:24px;font-weight:600;color:var(--spectral);">$0.00</div>
+            <div class="mono" style="font-size:10.5px;color:var(--spectral);">STREAK SAFE · APPROVED</div>
+          </div>
+        </div>
+        <div id="absolvedItemsList" class="autopsy-rows"></div>
+      </div>
+    </section>
+
+    <!-- DEDICATED PAGES OPENED FROM ☰ MENU -->
+    <section id="todayTabSection" class="tab-view-stage hidden"></section>
+    <section id="weeklyTabSection" class="tab-view-stage hidden"></section>
+    <section id="monthlyTabSection" class="tab-view-stage hidden"></section>
+    <section id="investTabSection" class="tab-view-stage hidden"></section>
+    <section id="historyTabSection" class="tab-view-stage hidden"></section>
+
+    <div id="mainCountingHouseView">
+    <!-- Interactive Time-Lapse Silence Scrubber ("Drag to Experience Winning = Silence") -->
+    <div class="silence-scrubber-band">
+      <span id="scrubberReadout" style="color:var(--copper);font-weight:700;">
+        STREAK: 0 CLEAN DAYS · 15% QUIET
+      </span>
+      <div class="scrubber-controls">
+        <span style="color:var(--ink-muted);font-size:10.5px;">CHAOS (DAY 0)</span>
+        <input id="streakScrubber" type="range" min="0" max="14" value="0" class="ritual-slider" title="Drag to preview how The Clerk fades into sunlit silence as your streak grows!" />
+        <span style="color:var(--spectral);font-size:10.5px;">PURE SILENCE (DAY 14)</span>
+      </div>
+    </div>
+
+    <!-- REAL MONTHLY BUDGET & SAFE-TO-SPEND ARCHITECTURAL LEDGER -->
+    <div class="budget-overview-band">
+      <div class="budget-metric-cell">
+        <span class="entry-kicker">Monthly Budget Cap</span>
+        <div class="entry-figure" style="font-size:24px;display:flex;align-items:baseline;gap:2px;">
+          <span>$</span>
+          <input id="monthlyBudgetInput" type="number" value="600" min="50" max="50000" step="25" style="width:92px;background:transparent;border:none;border-bottom:1px dashed var(--copper);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;outline:none;" title="Click to set your real monthly budget" />
+        </div>
+      </div>
+      <div class="budget-metric-cell">
+        <span class="entry-kicker">Calm Essentials Spent</span>
+        <div id="metricEssentials" class="entry-figure" style="font-size:24px;color:var(--spectral);">$132.40</div>
+      </div>
+      <div class="budget-metric-cell">
+        <span class="entry-kicker">Impulse Sins Buried</span>
+        <div id="metricImpulses" class="entry-figure blood" style="font-size:24px;">$94.39</div>
+      </div>
+      <div class="budget-metric-cell">
+        <span class="entry-kicker">Safe To Spend Left</span>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span id="metricSafeLeft" class="entry-figure copper" style="font-size:24px;">$373.21</span>
+          <span id="metricDailyAllowance" class="mono" style="font-size:10.5px;color:var(--ink-muted);">$12.44/day</span>
+        </div>
+      </div>
+    </div>
+    <div class="budget-bar-strip" title="Green = Calm Essentials · Red = Dumb Impulses">
+      <div id="barSegEssential" class="bar-seg-essential" style="width:22%;"></div>
+      <div id="barSegImpulse" class="bar-seg-impulse" style="width:16%;"></div>
+    </div>
+    <!-- CHAPTER I: THE COUNTING-HOUSE ALTAR -->
+    <section class="hero-altar">
+      <div class="altar-left">
+        <div class="vault-backdrop"></div>
+
+        <div>
+          <div id="chapterKicker" class="chapter-tag">
+            CHAPTER I · LEVEL V POLTERGEIST
+          </div>
+          <h1 id="heroMonumentHeadline" class="monument-headline">
+            Your wallet bleeds in the dark, <em>and I keep every receipt.</em>
+          </h1>
+          <blockquote id="pennyDecreeText" class="penny-decree">
+            “$26.40 for 1:47 AM tapioca balls?! Left alone, that receipt was worth $57.00—or 17 meals cooked at home. Sweep your candle cursor across the walls, or behave to make me vanish.”
+          </blockquote>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ink-muted);margin-top:28px;">
+            <span>WHAT THAT DUMB PURCHASE REALLY COST</span>
+            <span>COMPOUNDED AT 8% · ZERO GUESSWORK</span>
+          </div>
+
+          <div class="double-entry-strip">
+            <div class="entry-cell">
+              <div class="entry-kicker">I. If Weekly (1 Yr)</div>
+              <div id="figYearly" class="entry-figure blood">$1,373</div>
+            </div>
+            <div class="entry-cell">
+              <div class="entry-kicker">II. 10-Yr Real Cost</div>
+              <div id="figCompound" class="entry-figure copper">$57.00</div>
+            </div>
+            <div class="entry-cell">
+              <div class="entry-kicker">III. Dodged So Far</div>
+              <div id="dodgedTotalEl" class="entry-figure">$0.00</div>
+            </div>
+          </div>
+          <div style="font-size:10.5px;color:var(--ink-dim);margin-top:8px;">
+            EQUIVALENT TO <strong id="figMeals" style="color:var(--ink);">17 meals</strong> COOKED AT HOME · MOVE CURSOR TO REVEAL WALL ETCHINGS
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: The Clerk's portrait + quick actions -->
+      <div class="altar-right">
+        <div class="ghost-manifest-frame">
+          <div class="ghost-portrait">
+            <img id="pennyPortraitImg" src="assets/penny_roast.jpg?v=2" alt="PennyGeist Apparition" />
+          </div>
+          <div style="font-size:10.5px;letter-spacing:0.12em;color:var(--ink-muted);margin-top:4px;">
+            THE CLERK · DEPARTED AUDITOR OF STUPID PURCHASES
+          </div>
+        </div>
+
+        <div class="trigger-stack">
+          <div style="font-size:10px;letter-spacing:0.12em;color:var(--copper);padding-bottom:8px;">
+            ↓ TAP NEXT: STARVE THE GHOST OR COMMIT A SIN
+          </div>
+          <button id="starveDayBtn" class="trigger-row starve-btn">
+            <span>+ LOG $0 IMPULSE DAY (QUIETS THE CLERK)</span>
+            <span>+1 STREAK</span>
+          </button>
+          <button data-item="1:47 AM Matcha Boba + Delivery" data-amt="26.40" class="trigger-row quick-sin-btn">
+            <span>SWIPE: 1:47 AM MATCHA BOBA DELIVERY</span>
+            <span style="color:var(--blood);">-$26.40</span>
+          </button>
+          <button data-item="Artisan Frog Keycap on TikTok" data-amt="48.00" class="trigger-row quick-sin-btn">
+            <span>SWIPE: ARTISAN FROG KEYCAP ON TIKTOK</span>
+            <span style="color:var(--blood);">-$48.00</span>
+          </button>
+          <button data-item="Forgotten Streaming Subscription" data-amt="19.99" class="trigger-row quick-sin-btn">
+            <span>SWIPE: 4TH FORGOTTEN STREAMING APP</span>
+            <span style="color:var(--blood);">-$19.99</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- REAL DAILY EXPENSE LEDGER & CATEGORY BREAKDOWN -->
+    <section class="tracker-ledger-band">
+      <!-- Left: Add Any Real Expense (Essential vs. Impulse) + Filterable Log -->
+      <div class="band-pane">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+          <div class="chapter-tag">DAILY WALLET LEDGER · ESSENTIALS VS. IMPULSES</div>
+          <span style="font-size:10.5px;color:var(--spectral);">✓ Auto-saved locally</span>
+        </div>
+        <h2 class="pane-heading">Log any real expense. Essentials won’t wake the ghost.</h2>
+
+        <div class="tx-form-grid">
+          <input id="realTxDesc" class="raw-input" type="text" placeholder="e.g. Trader Joe's Groceries or Late-Night Sushi" />
+          <input id="realTxAmt" class="raw-input" type="number" min="0.5" step="0.01" placeholder="$ Amt" />
+          <select id="realTxCat" class="raw-select" aria-label="Transaction Category">
+            <option value="Groceries|essential">Groceries (Calm Essential)</option>
+            <option value="Rent & Bills|essential">Rent &amp; Bills (Calm Essential)</option>
+            <option value="Transit|essential">Transit / Gas (Calm Essential)</option>
+            <option value="Takeout|impulse">Takeout &amp; Delivery (Impulse Sin)</option>
+            <option value="Shopping|impulse">Shopping / Gadgets (Impulse Sin)</option>
+            <option value="Subscriptions|impulse">Subscriptions (Impulse Sin)</option>
+          </select>
+          <button id="addRealTxBtn" class="raw-btn" style="border:none;background:var(--ink);color:var(--bg);font-weight:700;padding:0 16px;">
+            + Log
+          </button>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;">
+          <div style="display:flex;gap:6px;">
+            <button data-filter="all" class="raw-btn tx-filter-btn active-mode" style="padding:4px 9px;font-size:10px;">All</button>
+            <button data-filter="impulse" class="raw-btn tx-filter-btn" style="padding:4px 9px;font-size:10px;">Impulses</button>
+            <button data-filter="essential" class="raw-btn tx-filter-btn" style="padding:4px 9px;font-size:10px;">Essentials</button>
+          </div>
+          <span id="txCountReadout" class="mono" style="font-size:10.5px;color:var(--ink-muted);">5 entries</span>
+        </div>
+
+        <div id="ledgerTableBody" class="ledger-table-wrap"></div>
+      </div>
+
+      <!-- Right: Spending Breakdown by Category -->
+      <div class="band-pane">
+        <div class="chapter-tag">WHERE THE MONEY WENT · CATEGORY ANATOMY</div>
+        <h2 class="pane-heading">Calm necessities vs. haunted dopamine.</h2>
+        <div id="categoryBreakdownList" style="display:flex;flex-direction:column;gap:14px;margin-top:6px;"></div>
+      </div>
+    </section>
+
+    <!-- CHAPTER II: THE SEANCE BEFORE YOU SWIPE + 24H CRYO-CRYPT PANIC FREEZE -->
+    <section class="split-band">
+      <!-- Left Pane: Temptation Confessional -->
+      <div class="band-pane">
+        <div class="chapter-tag">CHAPTER II · PRE-SWIPE SEANCE CONFESSIONAL</div>
+        <h2 class="pane-heading">Tempted to buy something dumb right now? Ask the ghost first.</h2>
+        <p style="font-size:12px;color:var(--ink-muted);line-height:1.6;">
+          Confess the item and price <em>before</em> you touch Apple Pay. Walk away to bank the savings and quiet the haunting.
+        </p>
+
+        <div class="confess-inputs">
+          <input id="temptItemInput" class="raw-input" type="text" value="Limited-Edition Neon Headphones" placeholder="Item tempting you..." />
+          <input id="temptPriceInput" class="raw-input" type="number" value="89" min="1" placeholder="$ Price" />
+          <button id="consultSpiritBtn" class="raw-btn" style="border:none;background:var(--copper);color:#090807;font-weight:700;">
+            Consult
+          </button>
+        </div>
+
+        <div id="seanceVerdict" class="seance-verdict-box">
+          Click <strong>Consult</strong> above to weigh <em>Limited-Edition Neon Headphones ($89)</em> on The Clerk’s brass scale of compound cost.
+        </div>
+
+        <div id="seanceDecisionRow" class="hidden" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button id="walkAwayBtn" class="raw-btn kiro-accent" style="padding:11px;font-weight:700;">
+            ✓ Walk Away &amp; Save Money
+          </button>
+          <button id="caveInBtn" class="raw-btn" style="padding:11px;border-color:var(--blood);color:var(--blood);">
+            ✕ Cave In &amp; Swipe Anyway
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Pane: 24-Hour Panic Freeze Relic -->
+      <div class="band-pane">
+        <div class="chapter-tag" style="color:var(--ice);">CHAPTER III · 24-HOUR PANIC ENTOMBMENT</div>
+        <h2 class="pane-heading">1:30 AM shopping urge? Freeze your card in spectral ice.</h2>
+
+        <div id="cardRelicBox" class="card-relic">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#a39788;">
+            <span>LINKED CHECKING RELIC</span>
+            <span>VISA ·••• 4821</span>
+          </div>
+          <div class="card-number-digits">
+            4821 · 9904 · 1894 · 0013
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;">
+            <span id="cardRelicStatus" style="color:var(--copper);font-weight:700;">ACTIVE &amp; WATCHED BY THE CLERK</span>
+            <span>STREAK ARMOR READY</span>
+          </div>
+        </div>
+
+        <button id="holdFreezeBtn" class="hold-freeze-btn">
+          <div id="holdProgressBar" class="hold-progress"></div>
+          <span id="holdFreezeLabel" style="position:relative;z-index:2;">
+            HOLD (OR CLICK) TO ENTOMB CARD FOR 24H
+          </span>
+        </button>
+      </div>
+    </section>
+    </div>
+
+    <!-- FOOTER -->
+    <footer style="padding:24px 34px;display:flex;flex-wrap:wrap;justify-content:space-between;font-size:11px;color:var(--ink-dim);">
+      <span>PENNYGEIST · THE HAUNTED SPENDING LEDGER</span>
+      <span>MIT OPEN SOURCE · SILENCE FEELS LIKE WINNING</span>
+    </footer>
+  </div>
+
+  <script src="app.js?v=12"></script>
+</body>
+</html>
